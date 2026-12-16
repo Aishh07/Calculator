@@ -1,0 +1,103 @@
+/* ---------- Theme tokens (light by default, dark via system setting or toggle) ---------- */
+:root{
+  --bg:#fff2cf;--surface:#fffdf6;--ink:#111;--edge:#111;--muted:#5b5646;--dots:rgba(17,17,17,.16);
+  --pink:#ff6fb5;--yellow:#ffd23f;--cyan:#3ec6e0;--lime:#a6e22e;--red:#e5372b;
+  color-scheme:light;box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#17142a;--surface:#221e3a;--ink:#f6f1e3;--edge:#f6f1e3;--muted:#b9b2d4;--dots:rgba(246,241,227,.12);color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#17142a;--surface:#221e3a;--ink:#f6f1e3;--edge:#f6f1e3;--muted:#b9b2d4;--dots:rgba(246,241,227,.12);color-scheme:dark}
+*,*::before,*::after{box-sizing:border-box}
+html,body{margin:0}
+body{min-height:100vh;display:grid;place-items:center;background:var(--bg);color:var(--ink);font:1rem/1.55 Inter,system-ui,sans-serif;overflow-x:hidden;overflow-wrap:anywhere;transition:background .4s,color .4s}
+:focus-visible{outline:4px solid var(--pink);outline-offset:3px}
+
+/* ---------- Background: halftone dots + spinning sunburst + floating stickers ---------- */
+.bg{position:fixed;inset:0;overflow:hidden;pointer-events:none;z-index:0}
+.bg::before{content:"";position:absolute;inset:0;background-image:radial-gradient(var(--dots) 2px,transparent 2.5px);background-size:22px 22px}
+.sun{position:absolute;left:50%;top:50%;width:150vmax;height:150vmax;margin:-75vmax 0 0 -75vmax;opacity:.28;
+  background:repeating-conic-gradient(from 0deg,var(--yellow) 0 8deg,transparent 8deg 20deg);
+  -webkit-mask-image:radial-gradient(circle,#000 8%,transparent 62%);mask-image:radial-gradient(circle,#000 8%,transparent 62%);animation:spin 70s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.st{position:absolute;display:grid;place-items:center;width:var(--s);height:var(--s);border:3px solid var(--edge);background:var(--c);font:700 calc(var(--s)*.5) "Space Grotesk",sans-serif;color:#111;box-shadow:4px 4px 0 var(--edge);animation:float var(--t) ease-in-out infinite}
+.st.r{border-radius:50%}
+@keyframes float{50%{transform:translateY(-22px) rotate(var(--rot))}}
+
+/* ---------- Scrolling ticker ---------- */
+.ticker{position:fixed;top:env(safe-area-inset-top,0px);left:0;right:0;z-index:2;overflow:hidden;background:var(--edge);color:var(--bg);border-bottom:3px solid var(--edge);font:700 .85rem "JetBrains Mono",monospace;white-space:nowrap;padding:.3rem 0}
+.ticker div{display:inline-block;padding-left:100%;animation:tick 22s linear infinite}
+@keyframes tick{to{transform:translateX(-100%)}}
+
+/* ---------- Card ---------- */
+.calc{position:relative;z-index:1;width:min(100% - 2rem,600px);margin:4.2rem 0 2rem;padding:clamp(1rem,4vw,1.8rem);background:var(--surface);border:4px solid var(--edge);border-radius:18px;box-shadow:10px 10px 0 var(--edge);transform:rotate(-.8deg);transition:transform .35s cubic-bezier(.3,1.4,.5,1),box-shadow .35s}
+.calc:hover{transform:rotate(0);box-shadow:14px 14px 0 var(--edge)}
+.top{display:flex;justify-content:space-between;align-items:center;gap:.8rem;margin-bottom:1rem}
+h1{font:400 clamp(1.7rem,6vw,2.4rem)/1 Bungee,sans-serif;margin:0;letter-spacing:.01em;text-shadow:3px 3px 0 var(--pink)}
+.tools{display:flex;align-items:center;gap:.6rem}
+.chip{font:700 .78rem "JetBrains Mono",monospace;padding:.35rem .7rem;border:3px solid var(--edge);border-radius:99px;background:var(--cyan);color:#111;white-space:nowrap;transform:rotate(3deg)}
+.theme{width:44px;height:44px;padding:0;font-size:1.2rem;border-radius:50%}
+
+/* ---------- Display ---------- */
+.display{position:relative;overflow:hidden;padding:1rem 1.1rem;min-height:132px;border:4px solid var(--edge);border-radius:12px;background:#111;color:var(--lime);display:flex;flex-direction:column;justify-content:flex-end;gap:.2rem;box-shadow:inset 0 0 0 3px #2a2a2a}
+.display::before{content:"";position:absolute;inset:0;background:radial-gradient(rgba(166,226,46,.13) 1px,transparent 1.5px) 0 0/6px 6px;pointer-events:none}
+#expression{position:relative;font:500 clamp(.9rem,3vw,1.05rem) "JetBrains Mono",monospace;color:#86a84a;text-align:right;min-height:1.6em;word-break:break-all}
+#result{position:relative;font:700 clamp(1.8rem,8vw,3rem)/1.15 "JetBrains Mono",monospace;text-align:right;word-break:break-all;margin:0}
+#result::after{content:"";display:inline-block;width:.5ch;height:.9em;margin-left:.15ch;vertical-align:-.1em;background:currentColor;animation:blink 1s steps(2) infinite}
+@keyframes blink{50%{opacity:0}}
+#result.stamp{animation:stamp .4s cubic-bezier(.2,1.6,.4,1)}
+@keyframes stamp{from{opacity:0;transform:scale(1.7) rotate(-6deg)}}
+/* Error state: red diagonal stripes + shake */
+.display.error{background:repeating-linear-gradient(45deg,var(--red) 0 14px,#b8281e 14px 28px);color:#fff;animation:shake .4s}
+.display.error #expression{color:#ffd9d4}
+.display.error #result{font:700 clamp(1rem,3.6vw,1.2rem)/1.35 Inter,sans-serif}
+.display.error #result::after{display:none}
+@keyframes shake{25%{transform:translateX(-7px)}75%{transform:translateX(7px)}}
+
+/* ---------- Inputs ---------- */
+.inputs{display:grid;grid-template-columns:1fr auto 1fr;gap:.6rem;align-items:end;margin:1.2rem 0}
+.field label{display:block;font:700 .8rem "Space Grotesk",sans-serif;text-transform:uppercase;letter-spacing:.08em;margin-bottom:.3rem}
+input{width:100%;min-height:52px;padding:.6rem .85rem;border:3px solid var(--edge);border-radius:10px;background:var(--surface);color:var(--ink);font:700 1.2rem "JetBrains Mono",monospace;box-shadow:4px 4px 0 var(--edge);transition:transform .2s,box-shadow .2s,background .2s}
+input:focus{outline:none;background:var(--yellow);color:#111;transform:translate(-2px,-2px);box-shadow:7px 7px 0 var(--edge)}
+input[aria-invalid=true]{background:#ffd9d4;color:#111;animation:shake .35s}
+input::placeholder{color:var(--muted);font-weight:500}
+
+/* ---------- Buttons: hard-shadow stickers that press into the page ---------- */
+button{cursor:pointer;border:3px solid var(--edge);border-radius:12px;background:var(--surface);color:var(--ink);font:700 1.6rem "Space Grotesk",sans-serif;box-shadow:5px 5px 0 var(--edge);transition:transform .15s,box-shadow .15s,background .2s}
+button:hover{transform:translateY(-2px);box-shadow:5px 7px 0 var(--edge)}
+button:active{transform:translate(4px,4px) scale(.98);box-shadow:0 0 0 var(--edge)}
+.swap{width:52px;min-height:52px;padding:0;font-size:1.2rem;background:var(--cyan);color:#111}
+.ops{display:grid;grid-template-columns:repeat(4,1fr);gap:.8rem}
+.op{position:relative;min-height:64px;color:#111}
+.op[data-op=add]{background:var(--lime)}.op[data-op=subtract]{background:var(--yellow)}
+.op[data-op=multiply]{background:var(--pink)}.op[data-op=divide]{background:var(--cyan)}
+.op small{position:absolute;right:.4rem;bottom:.15rem;font:700 .6rem "JetBrains Mono",monospace}
+/* Last-used operation */
+.op[aria-pressed=true]{background:#111;color:var(--yellow);box-shadow:5px 5px 0 var(--pink);transform:translate(-2px,-2px)}
+.op[aria-pressed=true]::after{content:"LAST";position:absolute;top:-12px;left:50%;transform:translateX(-50%) rotate(-6deg);padding:.05rem .45rem;border:2px solid var(--edge);border-radius:6px;background:var(--pink);color:#111;font:700 .6rem "JetBrains Mono",monospace;animation:drop .3s cubic-bezier(.2,1.8,.4,1)}
+@keyframes drop{from{opacity:0;transform:translateX(-50%) translateY(-14px) rotate(-6deg)}}
+.clear{width:100%;min-height:50px;margin-top:1rem;background:var(--surface);font:700 .95rem "Space Grotesk",sans-serif;text-transform:uppercase;letter-spacing:.1em}
+
+/* ---------- History as ticket stubs ---------- */
+.hist{margin-top:1.3rem}
+.hist h2{font:400 1rem Bungee,sans-serif;margin:0 0 .5rem}
+#history{list-style:none;margin:0;padding:0;display:grid;gap:.5rem}
+#history li{display:flex;justify-content:space-between;gap:1rem;padding:.45rem .8rem;border:3px dashed var(--edge);border-radius:8px;background:var(--surface);font:700 .88rem "JetBrains Mono",monospace;animation:slide .4s cubic-bezier(.2,1.5,.4,1) both}
+#history li:nth-child(odd){transform:rotate(-.4deg)}#history li:nth-child(even){transform:rotate(.4deg)}
+#history li span:last-child{background:var(--yellow);color:#111;padding:0 .4rem;border-radius:4px}
+#history .none{justify-content:center;color:var(--muted);font-weight:500}
+@keyframes slide{from{opacity:0;translate:-20px 0}}
+.hint{margin:.9rem 0 0;font-size:.8rem;color:var(--muted)}
+kbd{font:700 .75rem "JetBrains Mono",monospace;padding:.05rem .35rem;border:2px solid var(--edge);border-radius:5px;background:var(--surface);box-shadow:2px 2px 0 var(--edge)}
+
+/* ---------- Mobile (below 480px): 2x2 operation grid, 64px tall buttons ---------- */
+@media (max-width:479px){
+  .calc{transform:none;box-shadow:7px 7px 0 var(--edge)}
+  .ops{grid-template-columns:repeat(2,1fr)}
+  .op{min-height:64px}
+  .inputs{grid-template-columns:1fr 1fr;grid-template-areas:"a b" "s s"}
+  .inputs .field:first-child{grid-area:a}.inputs .field:nth-child(3){grid-area:b}
+  .swap{grid-area:s;width:100%}
+}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}

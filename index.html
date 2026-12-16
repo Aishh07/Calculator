@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Four-Operation Calculator</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bungee&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500;700&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<!-- Decorative background (hidden from screen readers) -->
+<div class="bg" aria-hidden="true">
+  <i class="sun"></i>
+  <span class="st" style="--s:52px;--c:var(--pink);--t:7s;--rot:20deg;left:6%;top:24%">+</span>
+  <span class="st r" style="--s:44px;--c:var(--cyan);--t:9s;--rot:-25deg;right:8%;top:30%">−</span>
+  <span class="st" style="--s:60px;--c:var(--lime);--t:11s;--rot:15deg;left:8%;bottom:10%">×</span>
+  <span class="st r" style="--s:50px;--c:var(--yellow);--t:8s;--rot:-18deg;right:10%;bottom:14%">÷</span>
+</div>
+<div class="ticker" aria-hidden="true"><div>ADD ✦ SUBTRACT ✦ MULTIPLY ✦ DIVIDE ✦ NO NaN ✦ NO INFINITY ✦ ADD ✦ SUBTRACT ✦ MULTIPLY ✦ DIVIDE ✦ NO NaN ✦ NO INFINITY ✦</div></div>
+
+<main class="calc">
+  <div class="top">
+    <h1>Calc!</h1>
+    <div class="tools">
+      <span class="chip">LAST: <b id="last">none</b></span>
+      <button type="button" class="theme" id="theme" aria-label="Switch theme">◐</button>
+    </div>
+  </div>
+
+  <!-- Digital readout: expression line + result line -->
+  <section class="display" id="display" aria-label="Display">
+    <div id="expression" aria-hidden="true">Enter two numbers</div>
+    <p id="result" role="status" aria-live="polite">0</p>
+  </section>
+
+  <!-- The two numeric inputs (text + inputmode so non-numeric text can be caught and explained) -->
+  <div class="inputs">
+    <div class="field">
+      <label for="num1">First number</label>
+      <input type="text" id="num1" inputmode="decimal" autocomplete="off" placeholder="e.g. 24">
+    </div>
+    <button type="button" class="swap" id="swap" aria-label="Swap the two numbers" title="Swap">⇄</button>
+    <div class="field">
+      <label for="num2">Second number</label>
+      <input type="text" id="num2" inputmode="decimal" autocomplete="off" placeholder="e.g. 6">
+    </div>
+  </div>
+
+  <!-- Four operation buttons -->
+  <div class="ops" role="group" aria-label="Operations">
+    <button type="button" class="op" id="btn-add" data-op="add" aria-pressed="false" aria-label="Add">+<small>+</small></button>
+    <button type="button" class="op" id="btn-subtract" data-op="subtract" aria-pressed="false" aria-label="Subtract">−<small>-</small></button>
+    <button type="button" class="op" id="btn-multiply" data-op="multiply" aria-pressed="false" aria-label="Multiply">×<small>*</small></button>
+    <button type="button" class="op" id="btn-divide" data-op="divide" aria-pressed="false" aria-label="Divide">÷<small>/</small></button>
+  </div>
+  <button type="button" class="clear" id="btn-clear">Clear / Reset</button>
+
+  <section class="hist" aria-label="History">
+    <h2>Recent</h2>
+    <ul id="history"><li class="none">No calculations yet</li></ul>
+  </section>
+  <p class="hint">Shortcuts: <kbd>+</kbd> <kbd>-</kbd> <kbd>*</kbd> <kbd>/</kbd> calculate, <kbd>Enter</kbd> repeats, <kbd>Esc</kbd> clears. Press <kbd>-</kbd> outside the boxes, since inside them it types a negative sign.</p>
+</main>
+
+<script src="app.js"></script>
+</body>
+</html>
